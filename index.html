@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vorph.Ai • Frog Egg Incubator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        body {
+            background: #050507;
+            font-family: 'Space Grotesk', system_ui, -apple-system, sans-serif;
+        }
+
+        .gooey-text {
+            position: absolute;
+            font-size: 4.5rem;
+            font-weight: 600;
+            letter-spacing: -0.08em;
+            color: white;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .pattern-container {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px -15px rgb(0 0 0 / 0.6),
+                        0 0 0 1px rgba(255,255,255,0.06) inset;
+        }
+
+        #pattern-canvas {
+            image-rendering: crisp-edges;
+            display: block;
+        }
+
+        .egg {
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .species-card {
+            transition: all 0.2s cubic-bezier(0.23, 1.0, 0.32, 1);
+        }
+        
+        .species-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.3);
+        }
+        
+        .species-card.active {
+            border-color: #14b8a6;
+            background-color: rgba(20, 184, 166, 0.08);
+        }
+
+        .minimal-btn {
+            transition: all 0.2s cubic-bezier(0.23, 1.0, 0.32, 1);
+        }
+    </style>
+</head>
+<body class="bg-[#050507] text-white">
+    
+    <!-- Header -->
+    <div class="max-w-5xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-x-3">
+                <div class="w-2.5 h-2.5 rounded-full bg-teal-400"></div>
+                <span class="text-3xl font-semibold tracking-[-2px]">Vorph.Ai</span>
+            </div>
+            <p class="text-xs text-white/50 mt-1 pl-6">Mathematical Amphibian Genetics</p>
+        </div>
+        
+        <div class="text-right text-xs text-white/50">
+            Turing Pattern Incubator<br>
+            <span class="text-teal-400">Dendrobatidae • Reaction-Diffusion</span>
+        </div>
+    </div>
+
+    <!-- Gooey Title -->
+    <div class="flex justify-center pt-2 pb-6">
+        <div class="relative h-[110px] flex items-center justify-center">
+            <svg class="absolute h-0 w-0" aria-hidden="true">
+                <defs>
+                    <filter id="threshold">
+                        <feColorMatrix in="SourceGraphic" type="matrix"
+                            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/>
+                    </filter>
+                </defs>
+            </svg>
+            <div style="filter: url(#threshold)">
+                <span id="text1" class="gooey-text text1"></span>
+                <span id="text2" class="gooey-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-6">
+        
+        <!-- Intro -->
+        <div class="text-center max-w-md mx-auto mb-8">
+            <p class="text-white/70 text-sm">
+                Start with a sack of frog eggs.<br>
+                Choose the genetics. Watch the pattern grow.
+            </p>
+        </div>
+
+        <!-- Main Canvas + Controls -->
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Canvas -->
+            <div class="lg:col-span-7">
+                <div class="pattern-container bg-black border border-white/10">
+                    <canvas id="pattern-canvas" width="700" height="700" 
+                            class="w-full max-w-[700px] mx-auto"></canvas>
+                </div>
+                <div class="flex justify-between items-center mt-3 px-1 text-[10px] text-white/40">
+                    <div>Click canvas to add new activator clusters</div>
+                    <div>Press <span class="font-mono">R</span> to randomize • <span class="font-mono">Space</span> to pause</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Genetics Selection -->
+                <div>
+                    <div class="text-xs uppercase tracking-[2px] text-white/50 mb-3 px-1">Choose Genetics</div>
+                    
+                    <div class="grid grid-cols-1 gap-3">
+                        <!-- Species Cards -->
+                        <div onclick="selectGenetics(0)" id="gen-0"
+                             class="species-card cursor-pointer border border-white/20 rounded-3xl p-4 active:scale-[0.985]">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-semibold">Dendrobates tinctorius</div>
+                                    <div class="text-xs text-white/60">Large Blotches &amp; Stripes</div>
+                                </div>
+                                <div class="text-right text-[10px] text-teal-400">F=0.042<br>k=0.062</div>
+                            </div>
+                        </div>
+
+                        <div onclick="selectGenetics(1)" id="gen-1"
+                             class="species-card cursor-pointer border border-white/20 rounded-3xl p-4 active:scale-[0.985]">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-semibold">Ranitomeya variabilis</div>
+                                    <div class="text-xs text-white/60">Fine Spots • Starry Night</div>
+                                </div>
+                                <div class="text-right text-[10px] text-teal-400">F=0.035<br>k=0.060</div>
+                            </div>
+                        </div>
+
+                        <div onclick="selectGenetics(2)" id="gen-2"
+                             class="species-card cursor-pointer border border-white/20 rounded-3xl p-4 active:scale-[0.985]">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="font-semibold">Dendrobates auratus</div>
+                                    <div class="text-xs text-white/60">Labyrinth / Mazes</div>
+                                </div>
+                                <div class="text-right text-[10px] text-teal-400">F=0.035<br>k=0.062</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <button onclick="hatchEggs()"
+                            class="flex-1 py-4 rounded-3xl bg-white text-black font-semibold text-sm active:scale-[0.985] transition">
+                        INCUBATE &amp; GROW
+                    </button>
+                    <button onclick="randomizeGenetics()"
+                            class="px-6 py-4 rounded-3xl border border-white/30 text-sm hover:bg-white/5 active:scale-[0.985]">
+                        Random
+                    </button>
+                </div>
+
+                <!-- Advanced Parameters -->
+                <div class="border border-white/10 rounded-3xl p-5 text-xs">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="text-white/60">Advanced Parameters</div>
+                        <button onclick="resetToDefaults()" class="text-teal-400 hover:underline text-[10px]">Reset</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-1.5">
+                                <span class="text-white/60">Feed Rate (F)</span>
+                                <span id="feed-val" class="font-mono text-teal-400">0.037</span>
+                            </div>
+                            <input type="range" id="feed" min="0.01" max="0.1" step="0.001" value="0.037"
+                                   class="w-full accent-teal-500" oninput="updateParamsFromSliders()">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] mb-1.5">
+                                <span class="text-white/60">Kill Rate (k)</span>
+                                <span id="kill-val" class="font-mono text-purple-400">0.060</span>
+                            </div>
+                            <input type="range" id="kill" min="0.01" max="0.1" step="0.001" value="0.060"
+                                   class="w-full accent-purple-500" oninput="updateParamsFromSliders()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-[10px] text-white/40 px-1 leading-snug">
+                    These parameters control how the activator and inhibitor chemicals interact inside the egg. 
+                    Small changes create entirely new species.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="h-12"></div>
+
+    <script>
+        // ==================== GOOEY TEXT (Vorph.Ai) ====================
+        const text1El = document.getElementById('text1');
+        const text2El = document.getElementById('text2');
+        const texts = ["Vorph", "Ai"];
+        let textIndex = texts.length - 1;
+        let gooeyTime = new Date();
+        let morph = 0;
+        const morphTime = 1.0;
+        const cooldownTime = 0.3;
+        let cooldown = cooldownTime;
+
+        function setMorph(fraction) {
+            if (!text1El || !text2El) return;
+            text2El.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
+            text2El.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+            fraction = 1 - fraction;
+            text1El.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
+            text1El.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+        }
+
+        function doCooldownGooey() {
+            morph = 0;
+            if (text1El && text2El) {
+                text2El.style.filter = ""; text2El.style.opacity = "100%";
+                text1El.style.filter = ""; text1El.style.opacity = "0%";
+            }
+        }
+
+        function doMorphGooey() {
+            morph -= cooldown; cooldown = 0;
+            let fraction = morph / morphTime;
+            if (fraction > 1) { cooldown = cooldownTime; fraction = 1; }
+            setMorph(fraction);
+        }
+
+        function animateGooey() {
+            requestAnimationFrame(animateGooey);
+            const newTime = new Date();
+            const shouldIncrement = cooldown > 0;
+            const dt = (newTime.getTime() - gooeyTime.getTime()) / 1000;
+            gooeyTime = newTime;
+            cooldown -= dt;
+
+            if (cooldown <= 0) {
+                if (shouldIncrement) {
+                    textIndex = (textIndex + 1) % texts.length;
+                    if (text1El && text2El) {
+                        text1El.textContent = texts[textIndex % texts.length];
+                        text2El.textContent = texts[(textIndex + 1) % texts.length];
+                    }
+                }
+                doMorphGooey();
+            } else {
+                doCooldownGooey();
+            }
+        }
+
+        function initGooey() {
+            if (text1El && text2El) {
+                text1El.textContent = texts[textIndex];
+                text2El.textContent = texts[(textIndex + 1) % texts.length];
+                text1El.style.opacity = "0%";
+                text2El.style.opacity = "100%";
+            }
+            animateGooey();
+        }
+
+        // ==================== TURING PATTERN (Frog Egg → Dart Frog) ====================
+        const canvas = document.getElementById('pattern-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        const SIZE = 200;
+        canvas.width = SIZE;
+        canvas.height = SIZE;
+
+        let U = new Float32Array(SIZE * SIZE);
+        let V = new Float32Array(SIZE * SIZE);
+        let nextU = new Float32Array(SIZE * SIZE);
+        let nextV = new Float32Array(SIZE * SIZE);
+
+        let feed = 0.037;
+        let kill = 0.060;
+        let isRunning = true;
+        let animationFrame = null;
+        let currentGenetics = null;
+
+        function getIndex(x, y) { return y * SIZE + x; }
+
+        function initEggSack() {
+            // Start as a "sack of frog eggs" — multiple small clusters
+            for (let i = 0; i < SIZE * SIZE; i++) {
+                U[i] = 1.0;
+                V[i] = 0.0;
+            }
+
+            // Create several egg-like seed clusters
+            const numEggs = 7;
+            for (let e = 0; e < numEggs; e++) {
+                const cx = 30 + Math.random() * (SIZE - 60);
+                const cy = 30 + Math.random() * (SIZE - 60);
+                const r = 8 + Math.random() * 12;
+
+                for (let y = 0; y < SIZE; y++) {
+                    for (let x = 0; x < SIZE; x++) {
+                        const dx = x - cx;
+                        const dy = y - cy;
+                        if (dx*dx + dy*dy < r*r) {
+                            const idx = getIndex(x, y);
+                            U[idx] = 0.4 + Math.random() * 0.3;
+                            V[idx] = 0.1 + Math.random() * 0.2;
+                        }
+                    }
+                }
+            }
+
+            // Add some noise
+            for (let i = 0; i < SIZE * SIZE; i++) {
+                U[i] += (Math.random() - 0.5) * 0.08;
+                V[i] += (Math.random() - 0.5) * 0.08;
+            }
+        }
+
+        function laplacian(arr, x, y) {
+            const left  = arr[getIndex((x - 1 + SIZE) % SIZE, y)];
+            const right = arr[getIndex((x + 1) % SIZE, y)];
+            const up    = arr[getIndex(x, (y - 1 + SIZE) % SIZE)];
+            const down  = arr[getIndex(x, (y + 1) % SIZE)];
+            return left + right + up + down - 4 * arr[getIndex(x, y)];
+        }
+
+        function step() {
+            for (let y = 0; y < SIZE; y++) {
+                for (let x = 0; x < SIZE; x++) {
+                    const i = getIndex(x, y);
+                    const u = U[i];
+                    const v = V[i];
+
+                    const Lu = laplacian(U, x, y);
+                    const Lv = laplacian(V, x, y);
+
+                    const uvv = u * v * v;
+
+                    nextU[i] = u + (0.16 * Lu - uvv + feed * (1 - u));
+                    nextV[i] = v + (0.08 * Lv + uvv - (feed + kill) * v);
+                }
+            }
+            [U, nextU] = [nextU, U];
+            [V, nextV] = [nextV, V];
+        }
+
+        function draw() {
+            const imageData = ctx.createImageData(SIZE, SIZE);
+            const data = imageData.data;
+
+            for (let i = 0; i < SIZE * SIZE; i++) {
+                const u = U[i];
+                const v = V[i];
+                const concentration = u - v * 0.7; // pigment strength
+
+                let r, g, b;
+
+                // Beautiful Poison Dart Frog inspired palette
+                if (concentration > 0.72) {
+                    // Bright warning color (yellow-orange-gold)
+                    const t = Math.min((concentration - 0.72) / 0.28, 1);
+                    r = 255;
+                    g = 200 + t * 45;
+                    b = 40 + t * 30;
+                } else if (concentration > 0.45) {
+                    // Mid tone transition
+                    const t = (concentration - 0.45) / 0.27;
+                    r = 60 + t * 80;
+                    g = 140 + t * 60;
+                    b = 90 + t * 50;
+                } else {
+                    // Dark skin base with subtle mineral iridescence
+                    const t = concentration / 0.45;
+                    r = 12 + t * 25;
+                    g = 18 + t * 35;
+                    b = 35 + t * 50;
+                }
+
+                const idx = i * 4;
+                data[idx]     = Math.min(255, Math.max(0, r));
+                data[idx + 1] = Math.min(255, Math.max(0, g));
+                data[idx + 2] = Math.min(255, Math.max(0, b));
+                data[idx + 3] = 255;
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+        }
+
+        function loop() {
+            if (!isRunning) return;
+            for (let i = 0; i < 8; i++) step(); // evolve reasonably fast
+            draw();
+            animationFrame = requestAnimationFrame(loop);
+        }
+
+        function startGrowth() {
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+            isRunning = true;
+            loop();
+        }
+
+        function pauseGrowth() {
+            isRunning = false;
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+        }
+
+        // ==================== GENETICS SYSTEM ====================
+        function selectGenetics(preset) {
+            // Deselect all
+            document.querySelectorAll('.species-card').forEach(el => el.classList.remove('active', 'border-teal-400'));
+            
+            const card = document.getElementById(`gen-${preset}`);
+            if (card) card.classList.add('active', 'border-teal-400');
+
+            const feedSlider = document.getElementById('feed');
+            const killSlider = document.getElementById('kill');
+
+            if (preset === 0) { // Tinctorius - Large blotches
+                feed = 0.042; kill = 0.062;
+            } else if (preset === 1) { // Variabilis - Fine spots
+                feed = 0.035; kill = 0.060;
+            } else if (preset === 2) { // Auratus - Labyrinth
+                feed = 0.035; kill = 0.062;
+            }
+
+            feedSlider.value = feed;
+            killSlider.value = kill;
+            updateSliderLabels();
+
+            currentGenetics = preset;
+        }
+
+        function updateParamsFromSliders() {
+            feed = parseFloat(document.getElementById('feed').value);
+            kill = parseFloat(document.getElementById('kill').value);
+            updateSliderLabels();
+        }
+
+        function updateSliderLabels() {
+            document.getElementById('feed-val').textContent = feed.toFixed(3);
+            document.getElementById('kill-val').textContent = kill.toFixed(3);
+        }
+
+        function randomizeGenetics() {
+            document.querySelectorAll('.species-card').forEach(el => el.classList.remove('active', 'border-teal-400'));
+            
+            feed = 0.028 + Math.random() * 0.05;
+            kill = 0.048 + Math.random() * 0.035;
+
+            document.getElementById('feed').value = feed;
+            document.getElementById('kill').value = kill;
+            updateSliderLabels();
+        }
+
+        function resetToDefaults() {
+            feed = 0.037;
+            kill = 0.060;
+            document.getElementById('feed').value = feed;
+            document.getElementById('kill').value = kill;
+            updateSliderLabels();
+            document.querySelectorAll('.species-card').forEach(el => el.classList.remove('active', 'border-teal-400'));
+        }
+
+        function hatchEggs() {
+            // Start from egg state and grow with current parameters
+            initEggSack();
+            draw(); // show initial eggs
+            
+            // Brief pause then start growth
+            setTimeout(() => {
+                startGrowth();
+            }, 120);
+        }
+
+        // Click on canvas to add new "eggs" / activator
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = SIZE / rect.width;
+            const scaleY = SIZE / rect.height;
+            const clickX = Math.floor((e.clientX - rect.left) * scaleX);
+            const clickY = Math.floor((e.clientY - rect.top) * scaleY);
+
+            for (let y = -9; y <= 9; y++) {
+                for (let x = -9; x <= 9; x++) {
+                    if (x*x + y*y < 70) {
+                        const px = (clickX + x + SIZE) % SIZE;
+                        const py = (clickY + y + SIZE) % SIZE;
+                        const i = getIndex(px, py);
+                        U[i] = 0.7 + Math.random() * 0.25;
+                        V[i] = 0.05;
+                    }
+                }
+            }
+        });
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'r') {
+                randomizeGenetics();
+                initEggSack();
+                draw();
+            }
+            if (e.key === ' ') {
+                e.preventDefault();
+                isRunning = !isRunning;
+                if (isRunning) loop();
+            }
+            if (e.key.toLowerCase() === 'h') {
+                hatchEggs();
+            }
+        });
+
+        function initSliders() {
+            const feedSlider = document.getElementById('feed');
+            const killSlider = document.getElementById('kill');
+            
+            feedSlider.value = feed;
+            killSlider.value = kill;
+            updateSliderLabels();
+
+            feedSlider.oninput = updateParamsFromSliders;
+            killSlider.oninput = updateParamsFromSliders;
+        }
+
+        function boot() {
+            initGooey();
+            initEggSack();
+            draw();
+            initSliders();
+            
+            // Auto-start gentle growth
+            setTimeout(() => {
+                startGrowth();
+            }, 600);
+
+            // Pre-select a nice default
+            setTimeout(() => {
+                const defaultCard = document.getElementById('gen-1');
+                if (defaultCard) defaultCard.classList.add('active', 'border-teal-400');
+            }, 300);
+        }
+
+        window.onload = boot;
+    </script>
+</body>
+</html>
